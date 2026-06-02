@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cnki-search-skill"
+version = "0.1.0"
+description = "中文文献检索与下载 Skill，支持万方、维普、知网、arXiv 等"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "li5435945-ship-it" },
+]
+keywords = ["cnki", "wanfang", "cqvip", "academic", "paper", "search", "download", "claude-code", "skill"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Text Processing",
+]
+dependencies = [
+    "httpx>=0.27.0",
+    "pydantic>=2.0.0",
+    "rich>=13.0.0",
+    "click>=8.0.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=5.0.0",
+    "aiofiles>=23.0.0",
+    "tqdm>=4.60.0",
+]
+
+[project.optional-dependencies]
+selenium = ["selenium>=4.0.0", "webdriver-manager>=4.0.0"]
+dev = ["pytest>=7.0.0", "pytest-asyncio>=0.21.0"]
+all = ["selenium>=4.0.0", "webdriver-manager>=4.0.0", "pytest>=7.0.0", "pytest-asyncio>=0.21.0"]
+
+[project.scripts]
+cnki-search = "cnki_search.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/li5435945-ship-it/cnki-search-skill"
+Repository = "https://github.com/li5435945-ship-it/cnki-search-skill"
+Issues = "https://github.com/li5435945-ship-it/cnki-search-skill/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cnki_search"]
