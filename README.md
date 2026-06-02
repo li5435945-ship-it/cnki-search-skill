@@ -4,18 +4,44 @@
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 [![Claude Code](https://img.shields.io/badge/claude-code-5865F2.svg)](https://claude.ai/code)
 
-**中文文献检索与下载 Skill** — 一个 Claude Code Skill，支持检索万方、维普、知网等中文学术数据库，并可下载合法可访问的全文。
+**中文文献检索与下载 Skill** — 一个 Claude Code Skill，支持检索万方、OpenAlex、CrossRef 等学术数据库，并可下载合法可访问的全文。
 
-> 🇨🇳 专为中国研究者设计 | 📚 支持多个中文学术数据库 | 📥 合法全文下载
+> 🇨🇳 专为中国研究者设计 | 📚 支持多个学术数据库 | 📥 合法全文下载
 
 ---
 
 ## ✨ 功能特性
 
-- 🔍 **文献检索** — 支持万方、维普、OpenAlex、CrossRef 等多个数据源
+- 🔍 **文献检索** — 支持万方、OpenAlex、CrossRef 等数据源
 - 📥 **全文下载** — 支持 arXiv、PubMed Central、SSRN、Unpaywall 等合法来源
 - 📊 **文献导出** — 支持 CSV、BibTeX、RIS 格式
 - 🤖 **AI 集成** — 作为 Claude Code Skill 使用，自然语言交互
+
+---
+
+## 📊 当前状态
+
+### ✅ 已实现功能
+
+| 功能 | 数据源 | 状态 | 说明 |
+|------|--------|------|------|
+| **搜索** | 万方 | ✅ 可用 | 需要 Selenium，中文论文 |
+| **搜索** | OpenAlex | ✅ 可用 | API，英文为主 |
+| **搜索** | CrossRef | ✅ 可用 | API，包含中文论文 |
+| **下载** | arXiv | ✅ 可用 | 预印本，完全免费 |
+| **下载** | PubMed Central | ✅ 可用 | 生物医学 OA |
+| **下载** | SSRN | ✅ 可用 | 社科预印本 |
+| **下载** | Unpaywall | ✅ 可用 | 通过 DOI 查找 OA |
+| **导出** | CSV/BibTeX/RIS | ✅ 可用 | 三种格式 |
+
+### ⚠️ 待改进功能
+
+| 功能 | 数据源 | 状态 | 说明 |
+|------|--------|------|------|
+| **搜索** | 维普 | ⚠️ 待改进 | 反爬阻止 |
+| **搜索** | 知网 | ⚠️ 待改进 | 安全验证 |
+| **分析** | - | ⚠️ 待实现 | 文献分析功能 |
+| **批量下载** | - | ⚠️ 待实现 | 批量下载优化 |
 
 ---
 
@@ -45,13 +71,13 @@ cp -r skills/cnki-search ~/.claude/skills/
 
 ```bash
 # 搜索文献
-cnki-search search "大语言模型" --source wanfang --limit 20
+cnki-search search "大语言模型" --source openalex --limit 20
 
 # 下载论文
-cnki-download "Attention Is All You Need" --source arxiv
+cnki-search download "Attention Is All You Need" --arxiv-id 1706.03762
 
 # 导出文献
-cnki-export "知识图谱" --format bibtex --limit 50
+cnki-search export "知识图谱" --format csv --limit 50
 ```
 
 ---
@@ -65,28 +91,25 @@ cnki-export "知识图谱" --format bibtex --limit 50
 /cnki-search "研究主题"
 
 # 指定数据源
-/cnki-search "关键词" --source wanfang    # 万方
-/cnki-search "关键词" --source cqvip      # 维普
-/cnki-search "关键词" --source openalex   # OpenAlex
-/cnki-search "关键词" --source crossref   # CrossRef
+/cnki-search "关键词" --source wanfang    # 万方（需要 Selenium）
+/cnki-search "关键词" --source openalex   # OpenAlex（推荐）
+/cnki-search "关键词" --source crossref   # CrossRef（推荐）
 
 # 高级筛选
 /cnki-search "关键词" --limit 50           # 限制结果数量
 /cnki-search "关键词" --year-from 2020     # 从 2020 年开始
 /cnki-search "关键词" --year-to 2026       # 到 2026 年
-/cnki-search "关键词" --journal 核心        # 只搜核心期刊
 ```
 
 ### 下载论文
 
 ```bash
-# 自动查找并下载
-/cnki-download "论文标题"
+# 指定 arXiv ID 下载
+/cnki-download "论文标题" --arxiv-id 1706.03762
 
 # 指定下载源
 /cnki-download "论文标题" --source arxiv   # arXiv
 /cnki-download "论文标题" --source pmc     # PubMed Central
-/cnki-download "论文标题" --source ssrn    # SSRN
 
 # 指定下载目录
 /cnki-download "论文标题" --output ./papers
@@ -103,9 +126,6 @@ cnki-export "知识图谱" --format bibtex --limit 50
 
 # 导出为 RIS（EndNote）
 /cnki-export "研究主题" --format ris
-
-# 指定输出文件和数量
-/cnki-export "研究主题" --output refs.csv --limit 100
 ```
 
 ---
@@ -116,21 +136,21 @@ cnki-export "知识图谱" --format bibtex --limit 50
 
 | 数据源 | 说明 | 状态 |
 |--------|------|------|
-| **万方数据** | 中文期刊、学位论文 | ✅ 支持 |
-| **维普期刊** | 中文期刊 | ✅ 支持 |
-| **OpenAlex** | 开放学术数据（英文为主） | ✅ 支持 |
-| **CrossRef** | DOI 解析，元数据 | ✅ 支持 |
-| **知网** | 中文学术数据库 | 🔜 计划中 |
+| **万方数据** | 中文期刊、学位论文 | ✅ 可用（需要 Selenium） |
+| **OpenAlex** | 开放学术数据（英文为主） | ✅ 可用（API） |
+| **CrossRef** | DOI 解析，元数据 | ✅ 可用（API） |
+| **维普期刊** | 中文期刊 | ⚠️ 待改进（反爬） |
+| **知网** | 中文学术数据库 | ⚠️ 待改进（安全验证） |
 
 ### 下载数据源
 
 | 数据源 | 说明 | 状态 |
 |--------|------|------|
-| **arXiv** | 预印本，完全免费 | ✅ 支持 |
-| **PubMed Central** | 生物医学 OA | ✅ 支持 |
-| **SSRN** | 社科预印本 | ✅ 支持 |
-| **Unpaywall** | 通过 DOI 查找 OA 版本 | ✅ 支持 |
-| **ResearchGate** | 学术社交网络 | 🔜 计划中 |
+| **arXiv** | 预印本，完全免费 | ✅ 可用 |
+| **PubMed Central** | 生物医学 OA | ✅ 可用 |
+| **SSRN** | 社科预印本 | ✅ 可用 |
+| **Unpaywall** | 通过 DOI 查找 OA 版本 | ✅ 可用 |
+| **ResearchGate** | 学术社交网络 | ✅ 可用 |
 
 ---
 
@@ -151,6 +171,9 @@ venv\Scripts\activate     # Windows
 
 # 安装依赖
 pip install -e .
+
+# 安装 Selenium（用于万方搜索）
+pip install selenium webdriver-manager
 ```
 
 ### 运行测试
@@ -175,16 +198,18 @@ cnki-search-skill/
 │       ├── download.py           ← 下载逻辑
 │       ├── providers/            ← 检索数据源
 │       │   ├── base.py
-│       │   ├── wanfang.py
-│       │   ├── cqvip.py
-│       │   ├── openalex.py
-│       │   └── crossref.py
+│       │   ├── wanfang.py        ✅ 万方（可用）
+│       │   ├── cqvip.py          ⚠️ 维普（待改进）
+│       │   ├── cnki.py           ⚠️ 知网（待改进）
+│       │   ├── openalex.py       ✅ OpenAlex（可用）
+│       │   └── crossref.py       ✅ CrossRef（可用）
 │       └── downloaders/          ← 下载数据源
 │           ├── base.py
-│           ├── arxiv.py
-│           ├── pmc.py
-│           ├── ssrn.py
-│           └── unpaywall.py
+│           ├── arxiv.py          ✅ arXiv（可用）
+│           ├── pmc.py            ✅ PMC（可用）
+│           ├── ssrn.py           ✅ SSRN（可用）
+│           ├── unpaywall.py      ✅ Unpaywall（可用）
+│           └── researchgate.py   ✅ ResearchGate（可用）
 ├── tests/                        ← 测试
 ├── pyproject.toml                ← 项目配置
 └── README.md                     ← 本文件
@@ -196,8 +221,9 @@ cnki-search-skill/
 
 1. **合法使用** — 本工具只检索文献元数据，不绕过付费墙
 2. **下载限制** — 下载功能只支持合法可访问的全文（开放获取、预印本等）
-3. **知网支持** — 知网（CNKI）支持需要安装 selenium：`pip install cnki-search-skill[cnki]`
-4. **代理设置** — 如需使用代理，请添加 `--proxy http://127.0.0.1:7897` 参数
+3. **万方搜索** — 需要安装 Selenium：`pip install selenium webdriver-manager`
+4. **维普/知网** — 目前有反爬限制，后续版本会改进
+5. **代理设置** — 如需使用代理，请添加 `--proxy http://127.0.0.1:7897` 参数
 
 ---
 
@@ -206,10 +232,12 @@ cnki-search-skill/
 ### v0.1.0 (2026-06-02)
 
 - 🎉 初始版本
-- ✅ 支持万方、维普、OpenAlex、CrossRef 检索
+- ✅ 支持万方、OpenAlex、CrossRef 检索
 - ✅ 支持 arXiv、PMC、SSRN、Unpaywall 下载
 - ✅ 支持 CSV、BibTeX、RIS 导出
 - ✅ 基本命令行接口
+- ✅ Windows 编码修复
+- ⚠️ 维普/知网待改进
 
 ---
 
